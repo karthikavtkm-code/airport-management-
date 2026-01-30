@@ -65,6 +65,15 @@ A premium, full-stack airport management system with a beautiful hierarchical si
 
 ---
 
+## ☁️ Cloud Infrastructure
+The system is transitioning to a fully cloud-hosted architecture:
+- **Cloud Storage**: Multimedia assets, user documents, and logs are managed via centralized object storage.
+- **Managed Databases**: Secure Cloud SQL (MySQL) and Redis for high-availability data access.
+- **Scalability**: Designed to handle real-time flight data streaming across multiple terminals.
+- **Documentation**: See `CLOUD_STORAGE_DESIGN.md` for detailed specifications.
+
+---
+
 ## 🎨 Sidebar Features
 
 ### Visual Design
