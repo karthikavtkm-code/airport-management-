@@ -1,0 +1,70 @@
+.sso-callback-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    padding: 2rem;
+}
+
+.sso-callback-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 4rem 3rem;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.sso-callback-card h2 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.75rem;
+}
+
+.sso-callback-card p {
+    color: #cbd5e1;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.spinner {
+    color: #3b82f6;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.success-icon {
+    color: #10b981;
+    animation: scaleIn 0.5s ease-out;
+}
+
+.error-icon {
+    color: #ef4444;
+    animation: scaleIn 0.5s ease-out;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}

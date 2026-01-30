@@ -1,0 +1,323 @@
+/* Flight Display Board - Professional Signage Styling */
+:root {
+    --board-bg: #000000;
+    --row-bg: rgba(255, 255, 255, 0.03);
+    --row-hover: rgba(255, 255, 255, 0.08);
+    --accent-blue: #3b82f6;
+    --accent-green: #10b981;
+    --accent-yellow: #f59e0b;
+    --accent-red: #ef4444;
+    --text-primary: #ffffff;
+    --text-secondary: #94a3b8;
+    --glass: rgba(15, 23, 42, 0.6);
+}
+
+.flight-display-board {
+    width: 100%;
+    height: 100%;
+    background: var(--board-bg);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Header */
+.board-header {
+    background: linear-gradient(180deg, #0f172a 0%, #000000 100%);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #1e293b;
+    position: relative;
+    z-index: 10;
+}
+
+.board-title {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.board-title h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+}
+
+.board-header.departures h1 {
+    color: #fbbf24;
+    text-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+}
+
+.board-header.arrivals h1 {
+    color: #22d3ee;
+    text-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+}
+
+.board-header.departures .board-icon-main {
+    color: #fbbf24;
+}
+
+.board-header.arrivals .board-icon-main {
+    color: #22d3ee;
+}
+
+.terminal-badge,
+.gate-badge {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-transform: uppercase;
+}
+
+.board-info {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: rgba(239, 68, 68, 0.15);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: var(--accent-red);
+    border: 1px solid var(--accent-red);
+    letter-spacing: 0.1em;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent-red);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-red);
+    animation: blink-soft 2s infinite;
+}
+
+.last-update {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+}
+
+/* Table */
+.flight-table-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.flight-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.flight-table thead th {
+    background: #0f172a;
+    padding: 1.25rem 1.5rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--text-secondary);
+    border-bottom: 2px solid #1e293b;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    text-transform: uppercase;
+}
+
+.flight-table tbody tr {
+    background: transparent !important;
+    border-bottom: 1px solid #1e293b;
+    transition: background 0.2s ease;
+}
+
+.flight-table tbody tr:hover {
+    background: var(--row-hover);
+}
+
+/* Status variants */
+.flight-row.boarding {
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.flight-row.delayed {
+    background: rgba(245, 158, 11, 0.05);
+}
+
+.flight-row.cancelled {
+    opacity: 0.4;
+}
+
+.flight-table tbody td {
+    padding: 1.25rem 1.5rem;
+    vertical-align: center;
+}
+
+.time-cell {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent-blue);
+    font-variant-numeric: tabular-nums;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.flight-cell strong {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.05em;
+}
+
+.airline-cell {
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.destination-cell {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    text-transform: uppercase;
+}
+
+.gate-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e3a8a;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: #fff;
+    min-width: 80px;
+    border: 1px solid var(--accent-blue);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.5rem 1.25rem;
+    border-radius: 6px;
+    font-weight: 900;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+    border-width: 2px;
+    border-style: solid;
+}
+
+.status-badge.on-time {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-green);
+    border-color: var(--accent-green);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+}
+
+.status-badge.delayed {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--accent-yellow);
+    border-color: var(--accent-yellow);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+.status-badge.cancelled {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+}
+
+.status-badge.boarding {
+    background: var(--accent-green);
+    color: #000;
+    border-color: var(--accent-green);
+    animation: pulse-soft 1s infinite alternate;
+}
+
+.status-badge.boarding-soon {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--accent-blue);
+    border-color: var(--accent-blue);
+}
+
+/* Animations */
+@keyframes blink-soft {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+@keyframes pulse-soft {
+    from {
+        transform: scale(1);
+        box-shadow: 0 0 10px var(--accent-green);
+    }
+
+    to {
+        transform: scale(1.05);
+        box-shadow: 0 0 25px var(--accent-green);
+    }
+}
+
+/* Footer Statistics */
+.board-footer {
+    background: #0f172a;
+    padding: 1rem 2rem;
+    border-top: 2px solid #1e293b;
+}
+
+.footer-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+}
+
+.footer-info span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Scrollbar */
+.flight-table-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.flight-table-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.flight-table-container::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 10px;
+}

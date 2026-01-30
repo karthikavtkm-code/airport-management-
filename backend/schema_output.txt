@@ -1,0 +1,124 @@
+Tables: [{"Tables_in_airport_db_6":"aircraft"},{"Tables_in_airport_db_6":"airport_ads"},{"Tables_in_airport_db_6":"airport_nodes"},{"Tables_in_airport_db_6":"baggage"},{"Tables_in_airport_db_6":"boarding_passes"},{"Tables_in_airport_db_6":"bookings"},{"Tables_in_airport_db_6":"cabin_crew"},{"Tables_in_airport_db_6":"chat_history"},{"Tables_in_airport_db_6":"chatbot_bookings"},{"Tables_in_airport_db_6":"chatbot_issues"},{"Tables_in_airport_db_6":"chats"},{"Tables_in_airport_db_6":"checkin_bags"},{"Tables_in_airport_db_6":"counters"},{"Tables_in_airport_db_6":"emergency_response"},{"Tables_in_airport_db_6":"flights"},{"Tables_in_airport_db_6":"gates"},{"Tables_in_airport_db_6":"locations"},{"Tables_in_airport_db_6":"lost_found"},{"Tables_in_airport_db_6":"lounge"},{"Tables_in_airport_db_6":"lounge_access"},{"Tables_in_airport_db_6":"passengers"},{"Tables_in_airport_db_6":"permissions"},{"Tables_in_airport_db_6":"pilots"},{"Tables_in_airport_db_6":"role_permissions"},{"Tables_in_airport_db_6":"roles"},{"Tables_in_airport_db_6":"route_stops"},{"Tables_in_airport_db_6":"routes"},{"Tables_in_airport_db_6":"runways"},{"Tables_in_airport_db_6":"seat_assignments"},{"Tables_in_airport_db_6":"staff_baggage"},{"Tables_in_airport_db_6":"staff_ground"},{"Tables_in_airport_db_6":"staff_maintenance"},{"Tables_in_airport_db_6":"staff_security"},{"Tables_in_airport_db_6":"surveillance"},{"Tables_in_airport_db_6":"system_action_logs"},{"Tables_in_airport_db_6":"terminals"},{"Tables_in_airport_db_6":"tickets"},{"Tables_in_airport_db_6":"transport_services"},{"Tables_in_airport_db_6":"user_roles"},{"Tables_in_airport_db_6":"users"},{"Tables_in_airport_db_6":"video_streams"}]
+
+Table: aircraft
+id (int(11)), registration_number (varchar(20)), model (varchar(50)), brand (varchar(50)), capacity (int(11)), type (enum('Passenger','Cargo','Private','Military')), manufacture_year (int(11)), status (enum('Active','Maintenance','Retired')), last_service_date (date), next_service_due (date), total_flights (int(11)), maintenance_status (varchar(255)), issues (text), created_at (timestamp), updated_at (timestamp)
+
+Table: airport_ads
+id (int(11)), title (varchar(100)), ad_type (enum('Video','Image','Text')), content_url (text), display_location (varchar(100)), start_time (datetime), end_time (datetime), language (varchar(50)), target_destination (varchar(100)), status (enum('Active','Scheduled','Paused','Expired')), priority (int(11)), last_displayed (timestamp), created_at (timestamp), duration_seconds (int(11)), updated_at (timestamp)
+
+Table: airport_nodes
+id (int(11)), name (varchar(255)), node_type (varchar(100)), parent_id (int(11)), status (enum('Active','Delayed','Scheduled','Boarding','Arrived','Maintenance')), passenger_count (int(11)), departure_time (datetime), gate_utilization (int(11)), created_at (timestamp), updated_at (timestamp)
+
+Table: baggage
+id (int(11)), passenger_id (int(11)), flight_id (int(11)), weight (decimal(5,2)), status (enum('Checked In','Loaded','Claimed','Lost')), tag_id (varchar(50))
+
+Table: boarding_passes
+id (int(11)), ticket_id (int(11)), passenger_id (int(11)), flight_id (int(11)), gate_id (int(11)), boarding_time (time)
+
+Table: bookings
+id (int(11)), passenger_id (int(11)), flight_id (int(11)), booking_date (datetime), status (enum('Confirmed','Cancelled','Pending'))
+
+Table: cabin_crew
+id (int(11)), name (varchar(100)), username (varchar(255)), password (varchar(255)), gmail (varchar(255)), role (enum('Senior','Junior','Attendant')), experience_years (int(11)), assigned_flight_id (int(11)), status (enum('On Duty','Off Duty','On Leave','Standby')), avatar_url (varchar(255)), created_at (timestamp), updated_at (timestamp)
+
+Table: chat_history
+id (int(11)), user_id (int(11)), user_role (varchar(50)), message (text), response (text), created_at (timestamp)
+
+Table: chatbot_bookings
+id (int(11)), user_id (int(11)), booking_type (enum('flight','transport','lounge')), booking_reference (varchar(50)), flight_id (int(11)), origin (varchar(100)), destination (varchar(100)), booking_date (date), booking_time (time), passengers (int(11)), seat_preference (varchar(50)), special_requests (text), status (enum('pending','confirmed','cancelled','completed')), total_amount (decimal(10,2)), created_at (timestamp), updated_at (timestamp)
+
+Table: chatbot_issues
+id (int(11)), user_id (int(11)), issue_type (varchar(100)), description (text), priority (enum('low','medium','high','urgent')), status (enum('open','in_progress','resolved','closed')), assigned_to (int(11)), created_at (timestamp), resolved_at (timestamp)
+
+Table: chats
+id (int(11)), sender_id (int(11)), receiver_id (int(11)), group_name (varchar(50)), message (text), status (enum('sent','delivered','read')), is_deleted (tinyint(1)), created_at (timestamp), updated_at (timestamp)
+
+Table: checkin_bags
+id (int(11)), baggage_id (int(11)), counter_id (int(11)), checkin_time (datetime)
+
+Table: counters
+id (int(11)), name (varchar(100)), route (varchar(100)), staff (varchar(100)), queue (varchar(20)), status (enum('Open','Closed','Busy','Active','Operational'))
+
+Table: emergency_response
+id (int(11)), case_type (varchar(100)), location (varchar(100)), flight_id (int(11)), status (enum('Open','Resolved','Critical')), team_assigned (varchar(100))
+
+Table: flights
+id (int(11)), flight_no (varchar(20)), airline (varchar(100)), aircraft (varchar(100)), pilot (varchar(100)), route (varchar(200)), departure_time (datetime), estimated_departure_time (datetime), arrival_time (datetime), estimated_arrival_time (datetime), status (enum('Scheduled','On Time','Boarding','In Flight','Delayed','Cancelled','Arrived')), gate (varchar(10)), crew_count (int(11)), created_at (timestamp), updated_at (timestamp), delay_reason (varchar(255)), terminal (varchar(10)), boarding_status (varchar(50)), delay_minutes (int(11)), aircraft_type (varchar(50)), origin (varchar(100)), destination (varchar(100)), isVisibleOnSignage (tinyint(1))
+
+Table: gates
+id (int(11)), name (varchar(100)), gate (varchar(50)), flight (varchar(50)), terminal_id (int(11)), status (enum('Open','Boarding','Closed','Maintenance','Active','Operational'))
+
+Table: locations
+id (int(11)), city (varchar(100)), airport_name (varchar(200)), airport_code (varchar(10)), country (varchar(100)), status (enum('Active','Inactive')), created_at (timestamp), updated_at (timestamp)
+
+Table: lost_found
+id (int(11)), description (text), date_found (date), status (enum('Found','Claimed','Unclaimed')), baggage_id (int(11))
+
+Table: lounge
+id (int(11)), name (varchar(100)), type (varchar(50)), location (varchar(200)), price (decimal(10,2)), amenities (text), capacity (int(11)), status (enum('Open','Closed','Maintenance')), created_at (timestamp), updated_at (timestamp)
+
+Table: lounge_access
+id (int(11)), passenger_id (int(11)), lounge_name (varchar(100)), access_type (enum('Business Class','Membership','Paid')), entry_time (datetime)
+
+Table: passengers
+id (int(11)), name (varchar(100)), age (int(11)), passport_no (varchar(50)), email (varchar(100)), phone (varchar(20)), status (enum('Active','Checked In','Boarded'))
+
+Table: permissions
+id (int(11)), name (varchar(255)), module (varchar(100)), action (enum('View','Create','Edit','Delete')), description (text)
+
+Table: pilots
+id (int(11)), name (varchar(100)), age (int(11)), license_no (varchar(50)), experience_years (int(11)), qualification (varchar(100)), assigned_flight_id (int(11)), status (enum('On Duty','Off Duty','In Training','Standby')), avatar_url (varchar(255)), created_at (timestamp), updated_at (timestamp)
+
+Table: role_permissions
+role_id (int(11)), permission_id (int(11)), allowed (tinyint(1))
+
+Table: roles
+id (int(11)), name (varchar(100)), description (text), status (enum('Active','Inactive')), created_at (timestamp), email (varchar(255))
+
+Table: route_stops
+id (int(11)), route_id (int(11)), location_id (int(11)), arrival_time (time), departure_time (time), duration (varchar(50)), status (enum('Scheduled','Active','Inactive')), ordering (int(11)), created_at (timestamp), updated_at (timestamp)
+
+Table: routes
+id (int(11)), route_name (varchar(100)), origin_id (int(11)), destination_id (int(11)), distance (varchar(50)), duration (varchar(50)), status (enum('Active','Inactive')), created_at (timestamp), updated_at (timestamp)
+
+Table: runways
+id (int(11)), name (varchar(100)), status (enum('Active','Maintenance','Occupied','Operational'))
+
+Table: seat_assignments
+id (int(11)), flight_id (int(11)), seat_number (varchar(10)), passenger_id (int(11)), class (enum('Economy','Business','First'))
+
+Table: staff_baggage
+id (int(11)), name (varchar(100)), role (varchar(100)), area (varchar(100)), shift (varchar(100)), status (enum('Active','Inactive','On Duty','On Break','Maintenance'))
+
+Table: staff_ground
+id (int(11)), name (varchar(100)), role (varchar(100)), area (varchar(100)), shift (varchar(100)), status (enum('Active','Inactive','On Duty','On Break','Maintenance'))
+
+Table: staff_maintenance
+id (int(11)), name (varchar(100)), role (varchar(100)), area (varchar(100)), shift (varchar(100)), issue (text), priority (varchar(20)), technician (varchar(100)), status (enum('Active','Inactive','On Duty','On Break','Maintenance'))
+
+Table: staff_security
+id (int(11)), name (varchar(100)), role (varchar(100)), area (varchar(100)), shift (varchar(100)), checkpoint (varchar(100)), status (enum('Active','Inactive','On Duty','On Break','Maintenance'))
+
+Table: surveillance
+id (int(11)), camera_location (varchar(100)), status (enum('Active','Offline','Maintenance')), last_check (datetime)
+
+Table: system_action_logs
+id (int(11)), user_id (int(11)), action_type (varchar(100)), command (text), payload (longtext), status (enum('Success','Failure','Warning')), timestamp (timestamp)
+
+Table: terminals
+id (int(11)), name (varchar(100)), capacity (int(11)), status (enum('Active','Maintenance','Closed'))
+
+Table: tickets
+id (int(11)), booking_id (int(11)), passenger_id (int(11)), flight_id (int(11)), seat_number (varchar(10)), class (enum('Economy','Business','First')), price (decimal(10,2))
+
+Table: transport_services
+id (int(11)), name (varchar(100)), type (varchar(50)), status (enum('Available','Limited','Unavailable')), availability (varchar(100)), eta (varchar(50)), price_range (varchar(50)), pickup_zone (varchar(100)), terminal (varchar(100)), description (text), features (text), contact (varchar(100)), operating_hours (varchar(100)), color (varchar(20)), recommended (tinyint(1))
+
+Table: user_roles
+user_id (int(11)), role_id (int(11))
+
+Table: users
+id (int(11)), name (varchar(255)), email (varchar(255)), phone (varchar(50)), username (varchar(255)), password (varchar(255)), role (varchar(50)), department (varchar(100)), status (enum('Active','Inactive')), assigned_node_id (int(11)), created_at (timestamp), last_login (datetime), sso_provider (varchar(50)), google_id (varchar(255)), avatar_url (varchar(500)), otp_secret (varchar(255)), otp_expires (datetime)
+
+Table: video_streams
+id (int(11)), name (varchar(100)), category (enum('Runway','Gate','Security','Maintenance')), location (varchar(100)), stream_url (varchar(255)), status (enum('Live','Offline','Connecting','Maintenance')), health_score (int(11)), last_ping (timestamp), is_sensitive (tinyint(1)), created_at (timestamp)

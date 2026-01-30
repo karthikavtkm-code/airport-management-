@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "name": "Admin",
+    "description": "Admin access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Manager",
+    "description": "Manager access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 3,
+    "name": "Ground Staff",
+    "description": "Ground Staff access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 4,
+    "name": "Pilot",
+    "description": "Pilot access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 5,
+    "name": "Security",
+    "description": "Security access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 6,
+    "name": "Super Admin",
+    "description": "Super Admin access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 7,
+    "name": "Ticketing",
+    "description": "Ticketing access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 8,
+    "name": "Viewer",
+    "description": "Viewer access level",
+    "status": "Active",
+    "created_at": "2026-01-27T17:56:58.000Z"
+  },
+  {
+    "id": 9,
+    "name": "Security Staff",
+    "description": "Security Staff role",
+    "status": "Active",
+    "created_at": "2026-01-27T17:57:10.000Z"
+  },
+  {
+    "id": 10,
+    "name": "Passengers",
+    "description": "Passengers role",
+    "status": "Active",
+    "created_at": "2026-01-27T17:57:10.000Z"
+  }
+]

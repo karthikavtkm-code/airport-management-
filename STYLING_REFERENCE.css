@@ -1,0 +1,231 @@
+/* 
+ * AIRPORT SIDEBAR - STYLING REFERENCE
+ * Enhanced Premium Design Features
+ */
+
+/* ========================================
+   HEADER SECTION - Animated Gradient
+   ======================================== */
+.sidebar-header {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shimmer overlay effect */
+.sidebar-header::before {
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+    animation: shimmer 3s linear infinite;
+}
+
+@keyframes gradientShift {
+
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* ========================================
+   TREE NODE - Enhanced Interactions
+   ======================================== */
+.tree-node {
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: white;
+    border: 1px solid transparent;
+}
+
+/* Left border indicator */
+.tree-node::before {
+    width: 4px;
+    height: 70%;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border-radius: 0 4px 4px 0;
+    opacity: 0;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hover state */
+.tree-node:hover {
+    background: linear-gradient(135deg, #fafbff 0%, #f1f5f9 100%);
+    border-color: #dbeafe;
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.08);
+}
+
+.tree-node:hover::before {
+    opacity: 0.6;
+    width: 4px;
+}
+
+/* Selected state */
+.tree-node.selected {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: var(--primary);
+    font-weight: 600;
+    border-color: #93c5fd;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.2);
+}
+
+.tree-node.selected::before {
+    opacity: 1;
+    width: 5px;
+}
+
+/* ========================================
+   LEVEL-BASED STYLING
+   ======================================== */
+.tree-node.level-0 {
+    font-weight: 700;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    padding: 0.85rem 0.85rem;
+    margin: 6px 0;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.tree-node.level-1 {
+    background: rgba(255, 255, 255, 0.95);
+    margin-left: 4px;
+}
+
+.tree-node.level-2 {
+    background: rgba(255, 255, 255, 0.85);
+    opacity: 0.98;
+    font-size: 0.88rem;
+    margin-left: 8px;
+}
+
+.tree-node.level-3 {
+    background: rgba(255, 255, 255, 0.75);
+    opacity: 0.95;
+    font-size: 0.86rem;
+    margin-left: 12px;
+}
+
+.tree-node.level-4 {
+    background: rgba(255, 255, 255, 0.65);
+    opacity: 0.92;
+    font-size: 0.84rem;
+    margin-left: 16px;
+}
+
+.tree-node.level-5 {
+    background: rgba(255, 255, 255, 0.55);
+    opacity: 0.9;
+    font-size: 0.82rem;
+    margin-left: 20px;
+}
+
+/* ========================================
+   ICON STYLING - Enhanced with Gradients
+   ======================================== */
+.node-icon {
+    color: #64748b;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    padding: 5px;
+    border-radius: 7px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Level 0 icons - Special styling */
+.tree-node.level-0 .node-icon {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: var(--primary);
+    padding: 6px;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.15);
+}
+
+/* Hover - Rotate + Scale effect */
+.tree-node:hover .node-icon {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: var(--primary);
+    transform: scale(1.15) rotate(5deg);
+    box-shadow: 0 3px 8px rgba(59, 130, 246, 0.2);
+}
+
+/* Selected state icons */
+.tree-node.selected .node-icon {
+    background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+    color: #1e40af;
+    box-shadow: 0 3px 10px rgba(59, 130, 246, 0.25);
+}
+
+/* ========================================
+   CONNECTION LINES
+   ======================================== */
+.tree-node-container::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 50%, transparent 100%);
+    opacity: 0.6;
+}
+
+.tree-node-container::after {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    width: 12px;
+    height: 2px;
+    background: linear-gradient(90deg, #e2e8f0, transparent);
+    opacity: 0.6;
+}
+
+/* ========================================
+   COLOR PALETTE
+   ======================================== */
+:root {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --sidebar-width: 280px;
+}
+
+/* ========================================
+   KEY PERFORMANCE METRICS
+   ======================================== */
+/*
+ * Transition Speed: 0.25s cubic-bezier(0.4, 0, 0.2, 1)
+ * Animation Cycles: 
+ *   - Gradient: 8s
+ *   - Shimmer: 3s
+ *   - Float: 3s
+ * 
+ * Hover Transform: translateX(3px) + scale(1.15) + rotate(5deg)
+ * Shadow Layers: Up to 3 layers for depth
+ * Border Indicator: 4px → 5px on selection
+ * 
+ * Supported Levels: 6 (0-5)
+ * Indentation: Base 18px + level-specific margins
+ */

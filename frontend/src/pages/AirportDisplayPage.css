@@ -1,0 +1,268 @@
+/* Airport Display Page - Vertical Signage Architecture */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=JetBrains+Mono:wght@700&display=swap');
+
+.airport-display-page {
+    width: 100%;
+    min-height: 100%;
+    background: #000;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+}
+
+.display-page-header {
+    height: 70px;
+    background: #000;
+    border-bottom: 2px solid #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    flex-shrink: 0;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.brand-meta h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+}
+
+.brand-meta span {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #64748b;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.status-label {
+    font-size: 0.55rem;
+    color: #475569;
+    font-weight: 800;
+}
+
+.status-value {
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: #3b82f6;
+}
+
+.digital-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.4rem 1rem;
+    border-radius: 8px;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.display-layout-vertical {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background: #000;
+}
+
+.display-section {
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #000;
+}
+
+.board-section {
+    flex: 0 0 auto;
+    min-height: 400px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cinematic-section {
+    flex: 1;
+    min-height: 350px;
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    height: 100%;
+}
+
+.live-stream-box,
+.ads-stream-box {
+    background: #000;
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.media-header {
+    padding: 0.75rem 1rem;
+    background: rgba(15, 23, 42, 0.8);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    z-index: 10;
+}
+
+.media-header h3 {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.media-asset {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    flex: 1;
+}
+
+.media-asset-container {
+    height: 100%;
+    position: relative;
+}
+
+.ad-cinematic-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+}
+
+.ad-cinematic-overlay h4 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.ad-cinematic-overlay p {
+    margin: 0.25rem 0 0;
+    font-size: 0.7rem;
+    color: #3b82f6;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.live-tag {
+    margin-left: auto;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 4px;
+    animation: blink-soft 2s infinite;
+}
+
+.media-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: #334155;
+}
+
+.display-footer {
+    height: 40px;
+    background: #000;
+    border-top: 2px solid #ef4444;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.display-footer::before {
+    content: 'ALERT';
+    background: #ef4444;
+    color: #000;
+    height: 100%;
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    font-weight: 900;
+    font-size: 0.75rem;
+    z-index: 10;
+}
+
+.footer-ticker {
+    white-space: nowrap;
+    animation: ticker-premium 30s linear infinite;
+}
+
+.footer-ticker p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #fff;
+    padding-left: 2rem;
+}
+
+@keyframes ticker-premium {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes blink-soft {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+/* Ensure FlightDisplayBoard fits well */
+.board-section .flight-display-board {
+    height: auto;
+}
+
+.board-section .flight-table-container {
+    max-height: 350px;
+}
