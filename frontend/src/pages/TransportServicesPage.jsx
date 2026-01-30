@@ -21,11 +21,7 @@ const sanitizeData = (data) => {
     return sanitized;
 };
 
-const dummyManifestData = [
-    { id: 101, booking_reference: 'TRF-8829', passenger_name: 'Sarah Connor', passenger_email: 'sarah@example.com', special_requests: 'Wheelchair', booking_time: '14:30', destination: 'City Center Hotel', status: 'Confirmed' },
-    { id: 102, booking_reference: 'TRF-9921', passenger_name: 'John Smith', passenger_email: 'john.smith@corp.com', special_requests: 'VIP', booking_time: '15:15', destination: 'Terminal 2', status: 'Pending' },
-    { id: 103, booking_reference: 'TRF-7732', passenger_name: 'Emily Blunt', passenger_email: 'emily.b@studio.com', special_requests: 'Standard', booking_time: '16:00', destination: 'North Station', status: 'In Transit' },
-];
+// Dummy data removed to rely on live API data
 
 const TransferManifestForm = ({ initialData, onSave }) => {
     const [localData, setLocalData] = useState(sanitizeData(initialData));
@@ -138,7 +134,7 @@ const TransportServicesPage = () => {
     const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null });
 
     // Manifest State
-    const [manifestBookings, setManifestBookings] = useState(dummyManifestData);
+    // Manifest State - Unified with backend bookings
     const [showManifestModal, setShowManifestModal] = useState(false);
     const [editManifestItem, setEditManifestItem] = useState(null);
     const [manifestFormData, setManifestFormData] = useState({});
@@ -175,11 +171,13 @@ const TransportServicesPage = () => {
         const clean2 = subscribe('resource_created_transport-services', fetchAll);
         const clean3 = subscribe('resource_deleted_transport-services', fetchAll);
         const clean4 = subscribe('user_booking_update', fetchAll);
+        const clean5 = subscribe('resource_deleted_chatbot-bookings', fetchAll);
         return () => {
             clean1 && clean1();
             clean2 && clean2();
             clean3 && clean3();
             clean4 && clean4();
+            clean5 && clean5();
         };
     }, [subscribe, fetchAll]);
 
@@ -244,22 +242,43 @@ const TransportServicesPage = () => {
         setConfirmModal({ isOpen: true, id, isManifest: true });
     };
 
-    const handleConfirmDeleteManifest = () => {
-        setManifestBookings(prev => prev.filter(b => b.id !== confirmModal.id));
-        notifySuccess('Manifest entry removed.');
-        setConfirmModal({ isOpen: false, id: null, isManifest: false });
+    const handleConfirmDeleteManifest = async () => {
+        try {
+            await axios.delete(`http://localhost:5000/api/resources/chatbot-bookings/${confirmModal.id}`);
+            notifySuccess('Manifest entry removed.');
+            fetchAll();
+        } catch (e) {
+            notifyError('Failed to remove entry.');
+        } finally {
+            setConfirmModal({ isOpen: false, id: null, isManifest: false });
+        }
     };
 
-    const handleSaveManifest = (data) => {
-        if (editManifestItem) {
-            setManifestBookings(prev => prev.map(b => b.id === editManifestItem.id ? { ...data, id: b.id } : b));
-            notifySuccess('Manifest updated.');
-        } else {
-            const newId = Math.max(...manifestBookings.map(b => b.id), 100) + 1;
-            setManifestBookings(prev => [...prev, { ...data, id: newId, booking_reference: data.booking_reference || `TRF-${newId + 8000}` }]);
-            notifySuccess('New transfer scheduled.');
+    const handleSaveManifest = async (data) => {
+        try {
+            if (editManifestItem) {
+                // For updates, we can use the universal API
+                await axios.put(`http://localhost:5000/api/resources/chatbot-bookings/${editManifestItem.id}`, data);
+                notifySuccess('Manifest updated.');
+            } else {
+                // For new manual entry, we can use the bookings API or universal
+                // Let's use the bookings API to trigger server logic if needed
+                await axios.post('http://localhost:5000/api/bookings', {
+                    bookingType: 'transport',
+                    transportType: data.special_requests || 'Standard',
+                    destination: data.destination,
+                    bookingTime: data.booking_time,
+                    bookingDate: new Date().toISOString().split('T')[0], // Default to today
+                    pickupLocation: 'Terminal 1', // Default
+                    passengers: 1
+                });
+                notifySuccess('New transfer scheduled.');
+            }
+            setShowManifestModal(false);
+            fetchAll();
+        } catch (e) {
+            notifyError('Failed to save manifest entry.');
         }
-        setShowManifestModal(false);
     };
 
     return (
@@ -354,7 +373,7 @@ const TransportServicesPage = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {(manifestBookings && manifestBookings.length > 0 ? manifestBookings : bookings).map(b => (
+                            {bookings.map(b => (
                                 <tr key={b.id}>
                                     <td><span style={{ fontWeight: 800, color: '#3b82f6', fontFamily: 'monospace' }}>{b.booking_reference}</span></td>
                                     <td>
@@ -364,7 +383,7 @@ const TransportServicesPage = () => {
                                     <td><div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}><Bus size={14} /> {b.special_requests || 'Standard'}</div></td>
                                     <td>{b.booking_time}</td>
                                     <td>{b.destination}</td>
-                                    <td><span className={`ps-badge ps-badge-${b.status === 'Confirmed' ? 'success' : (b.status === 'Pending' ? 'warning' : 'info')}`}>{b.status}</span></td>
+                                    <td><span className={`ps-badge ps-badge-${b.status === 'confirmed' || b.status === 'Confirmed' ? 'success' : (b.status === 'pending' || b.status === 'Pending' ? 'warning' : 'info')}`}>{b.status}</span></td>
                                     <td style={{ textAlign: 'right' }}>
                                         <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                                             <button className="btn-icon-premium" onClick={() => handleEditManifest(b)} style={{ color: '#3b82f6' }}><Edit2 size={16} /></button>

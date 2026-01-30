@@ -26,7 +26,8 @@ const resourceMap = {
     'surveillance': 'surveillance',
     'emergency': 'emergency_response',
     'incidents': 'emergency_response',
-    'transport-services': 'transport_services'
+    'transport-services': 'transport_services',
+    'chatbot-bookings': 'chatbot_bookings'
 };
 
 // Middleware to resolve table name

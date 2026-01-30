@@ -727,17 +727,14 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
     // ✈️ FLIGHT BOOKING FLOW (Search-Based)
     // ============================================
     if (intent === 'BOOK_FLIGHT') {
-        // Step 1: Collect Source
         if (step === 1) {
             updateConversationState(userId, { step: 2, data: { ...data, origin: lowMsg } });
             return { message: "🎯 **Destination**\n\nWhere are you flying **to**?\n\n*(e.g. Dubai, London, New York)*" };
         }
-        // Step 2: Collect Destination
         if (step === 2) {
             updateConversationState(userId, { step: 3, data: { ...data, destination: lowMsg } });
             return { message: "📅 **Travel Date**\n\nWhen would you like to travel?\n\n*(Format: YYYY-MM-DD)*" };
         }
-        // Step 3: Travel Date
         if (step === 3) {
             updateConversationState(userId, { step: 4, data: { ...data, travelDate: lowMsg } });
             return {
@@ -745,10 +742,8 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
                 options: { quickReplies: [{ label: "1", value: "1" }, { label: "2", value: "2" }, { label: "3", value: "3" }, { label: "4", value: "4" }] }
             };
         }
-        // Step 4: Search & Show Flights
         if (step === 4) {
             const passengerCount = parseInt(lowMsg) || 1;
-            // Search DB for flights matching origin -> destination
             const [flights] = await db.query(`
                 SELECT * FROM flights 
                 WHERE (route LIKE ? AND route LIKE ?)
@@ -778,17 +773,44 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
                 }
             };
         }
-        // Step 5: Final Confirmation
         if (step === 5) {
             const selection = parseInt(lowMsg);
             if (isNaN(selection) || selection < 1 || selection > (data.availableFlights?.length || 0)) {
                 return { message: "❌ Invalid selection. Please click one of the buttons above." };
             }
             const flight = data.availableFlights[selection - 1];
-            updateConversationState(userId, { step: 6, data: { ...data, selectedFlight: flight } });
+
+            // Requirement: Store flightId, airportCode, terminal, gate, class in session context
+            updateConversationState(userId, {
+                step: 6,
+                data: {
+                    ...data,
+                    flightId: flight.id,
+                    flight_no: flight.flight_no,
+                    airportCode: flight.origin || 'DXB', // Fallback or extract from route
+                    terminal: flight.terminal || '1',
+                    gate: flight.gate || 'TBD',
+                    selectedFlight: flight
+                }
+            });
 
             return {
-                message: `📝 **Confirm Booking?**\n\n✈️ **Flight**: ${flight.flight_no}\n📍 **Route**: ${flight.route}\n👥 **Passengers**: ${data.passengerCount}\n📅 **Date**: ${data.travelDate}\n\nAuthorize this transaction?`,
+                message: "💺 **Travel Class**\n\nWhich class would you like to book?",
+                options: {
+                    buttons: [
+                        { label: "Economy", value: "Economy" },
+                        { label: "Business", value: "Business" },
+                        { label: "First", value: "First" }
+                    ]
+                }
+            };
+        }
+        if (step === 6) {
+            const travelClass = lowMsg.charAt(0).toUpperCase() + lowMsg.slice(1);
+            updateConversationState(userId, { step: 7, data: { ...data, class: travelClass } });
+
+            return {
+                message: `📝 **Confirm Booking?**\n\n✈️ **Flight**: ${data.selectedFlight.flight_no}\n📍 **Route**: ${data.selectedFlight.route}\n👥 **Passengers**: ${data.passengerCount}\n📅 **Date**: ${data.travelDate}\n💺 **Class**: ${travelClass}\n\nAuthorize this transaction?`,
                 options: {
                     buttons: [
                         { label: "✅ Confirm & Pay", value: "confirm" },
@@ -797,14 +819,14 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
                 }
             };
         }
-        // Step 6: Process
-        if (step === 6) {
+        if (step === 7) {
             if (lowMsg.toLowerCase().includes('confirm')) {
                 const result = await bookFlight(userId, {
                     flightId: data.selectedFlight.id,
-                    passengerName: userRole, // Fallback to role name or system user
+                    passengerName: userRole,
                     bookingDate: data.travelDate,
-                    passengers: data.passengerCount
+                    passengers: data.passengerCount,
+                    travelClass: data.class
                 }, io);
                 resetConversationState(userId);
                 return { message: result.message };
@@ -814,33 +836,67 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
         }
     }
 
+
     // ============================================
     // 🛋️ LOUNGE BOOKING FLOW
     // ============================================
     if (intent === 'BOOK_LOUNGE') {
         if (step === 1) {
-            updateConversationState(userId, { step: 2, data: { ...data, terminal: lowMsg } });
+            const terminal = lowMsg.match(/\d+/) ? lowMsg.match(/\d+/)[0] : lowMsg;
+
+            // Requirement: Fetch ALL active lounges from database based on airportCode and terminal
+            const [lounges] = await db.query(
+                "SELECT * FROM lounge WHERE (terminal = ? OR terminal LIKE ?) AND status = 'Open'",
+                [terminal, `%${terminal}%`]
+            );
+
+            if (lounges.length === 0) {
+                // Requirement: Only say "No lounges available for this terminal" if database returns empty
+                resetConversationState(userId);
+                return { message: `❌ No lounges available for Terminal ${terminal}.` };
+            }
+
+            updateConversationState(userId, {
+                step: 2,
+                data: { ...data, terminal, availableLounges: lounges }
+            });
+
+            // Requirement: Response Format: "These lounges are available for your flight: 1. <Lounge Name> – Price – Available Seats..."
+            let loungeList = "These lounges are available for your flight:\n";
+            lounges.forEach((l, idx) => {
+                const availableSeats = l.capacity - (l.current_occupancy || 0);
+                loungeList += `${idx + 1}. ${l.name} – $${l.price} – ${availableSeats} Seats\n`;
+            });
+            loungeList += "Please select a lounge number to continue.";
+
             return {
-                message: "💺 **Lounge Type**\n\nWhich experience would you like?",
+                message: loungeList,
                 options: {
-                    buttons: [
-                        { label: "✨ Standard ($35)", value: "Standard" },
-                        { label: "💎 Premium ($55)", value: "Premium" },
-                        { label: "👑 Luxury ($95)", value: "Luxury" }
-                    ]
+                    buttons: lounges.map((l, idx) => ({
+                        label: `${l.name}`,
+                        value: String(idx + 1)
+                    }))
                 }
             };
         }
         if (step === 2) {
-            updateConversationState(userId, { step: 3, data: { ...data, type: lowMsg } });
-            return { message: "📅 **Date & Time**\n\nWhen will you be visiting the lounge?\n\n*(e.g. Today at 14:00)*" };
+            const selection = parseInt(lowMsg);
+            if (isNaN(selection) || selection < 1 || selection > (data.availableLounges?.length || 0)) {
+                return { message: "❌ Invalid selection. Please pick a number from the list." };
+            }
+            const lounge = data.availableLounges[selection - 1];
+            updateConversationState(userId, { step: 3, data: { ...data, selectedLounge: lounge } });
+
+            return {
+                message: `📅 **Visit Time**\n\nWhen will you be visiting the **${lounge.name}**?\n\n*(e.g. Today at 14:00)*`
+            };
         }
         if (step === 3) {
-            const prices = { 'Standard': 35, 'Premium': 55, 'Luxury': 95 };
-            const price = prices[data.type] || 35;
-            updateConversationState(userId, { step: 4, data: { ...data, visitTime: lowMsg, price } });
+            const lounge = data.selectedLounge;
+            updateConversationState(userId, { step: 4, data: { ...data, visitTime: lowMsg } });
+
             return {
-                message: `🛋️ **${data.type} Lounge Details**\n\n📍 **Terminal**: ${data.terminal}\n⏰ **Schedule**: ${lowMsg}\n💰 **Price**: $${price}\n\n*Amenities: High-speed WiFi, Gourmet Buffet, Shower Access.*\n\n**Confirm reservation?**`,
+                message: `🛋️ **Lounge Confirmation**\n\n🏢 **Lounge**: ${lounge.name}\n📍 **Location**: ${lounge.location}\n⏰ **Arrival**: ${lowMsg}\n💰 **Price**: $${lounge.price}\n\n**Confirm reservation?**`,
                 options: {
                     buttons: [{ label: "✅ Confirm Booking", value: "confirm" }, { label: "❌ Cancel", value: "cancel" }]
                 }
@@ -848,10 +904,13 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
         }
         if (step === 4) {
             if (lowMsg.toLowerCase().includes('confirm')) {
+                const lounge = data.selectedLounge;
                 const result = await bookLounge(userId, {
-                    loungeType: data.type,
+                    loungeId: lounge.id, // Using ID for better precision
+                    loungeType: lounge.name,
                     bookingDate: new Date().toISOString().split('T')[0],
-                    bookingTime: data.visitTime
+                    bookingTime: data.visitTime,
+                    passengers: 1
                 }, io);
                 resetConversationState(userId);
                 return { message: result.message };
@@ -860,6 +919,7 @@ async function handleConversationFlow(userId, state, message, userRole, io) {
             return { message: "❌ Booking cancelled." };
         }
     }
+
 
     // ============================================
     // 🚖 TRANSPORT BOOKING FLOW

@@ -305,6 +305,44 @@
     transition: width 1s ease-out;
 }
 
+.ps-lounge-card-error {
+    border-color: #fca5a5;
+    background: #fffafa;
+    animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes shake {
+
+    10%,
+    90% {
+        transform: translate3d(-1px, 0, 0);
+    }
+
+    20%,
+    80% {
+        transform: translate3d(2px, 0, 0);
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translate3d(-4px, 0, 0);
+    }
+
+    40%,
+    60% {
+        transform: translate3d(4px, 0, 0);
+    }
+}
+
+.ps-lounge-card-error .ps-lounge-banner {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+}
+
+.ps-lounge-card-error .ps-lounge-avatar {
+    color: #ef4444;
+}
+
 /* Modal Styling */
 .ps-modal-footer {
     padding: 1.5rem;

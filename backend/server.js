@@ -60,6 +60,9 @@ app.use('/api/chatbot', require('./routes/chatbotRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/stream', require('./routes/streamRoutes'));
 app.use('/api/seats', require('./routes/seatRoutes'));
+app.use('/api/lounge', require('./routes/loungeRoutes'));
+app.use('/api/tickets', require('./routes/ticketRoutes'));
+app.get('/api/lounges', require('./controllers/loungeController').getAllLounges);
 
 
 
@@ -94,6 +97,21 @@ const io = new Server(server, {
 
 // Attach io to the app so it can be accessed in routes/controllers
 app.set('io', io);
+
+// Initialize gRPC Digital Signage Gateway
+const { setupSignageGateway } = require('./utils/grpcGateway');
+setupSignageGateway(io);
+
+// Spawn gRPC Server as a child process
+const { spawn } = require('child_process');
+const grpcServerProcess = spawn('node', ['grpcServer.js'], {
+    cwd: __dirname,
+    stdio: 'inherit'
+});
+
+grpcServerProcess.on('error', (err) => {
+    console.error('Failed to start gRPC Server:', err);
+});
 
 io.on('connection', (socket) => {
     console.log(`Client connected: ${socket.id}`);

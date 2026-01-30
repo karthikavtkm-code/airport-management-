@@ -140,6 +140,7 @@ const PassengerServiceEditForm = ({ type, initialData, onSave, onCancel }) => {
 
 const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
     const [activeTab, setActiveTab] = useState(initialTab);
+    const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, section: null });
     const [searchTerm, setSearchTerm] = useState('');
     const { subscribe, emit, connected } = useSocket();
     const { success, error: notifyError } = useNotification();
@@ -149,11 +150,16 @@ const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
     const [baggage, setBaggage] = useState([]);
     const [tickets, setTickets] = useState([]);
     const [lounge, setLounge] = useState([]);
+    const [loungeReservations, setLoungeReservations] = useState([]);
+    const [loungeErrors, setLoungeErrors] = useState({}); // { loungeId: 'Error message' }
 
     const [showModal, setShowModal] = useState(false);
     const [editItem, setEditItem] = useState(null);
     const [formData, setFormData] = useState({});
-    const [confirmModal, setConfirmModal] = useState({ isOpen: false, id: null, section: null });
+
+    useEffect(() => {
+        console.log('Passenger Dashboard Mounted | confirmModal state:', !!confirmModal);
+    }, []);
 
     const fetchData = useCallback(() => {
         if (!emit || !connected) return;
@@ -161,6 +167,11 @@ const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
         emit('request_resources', { resourceType: 'baggage' });
         emit('request_resources', { resourceType: 'tickets' });
         emit('request_resources', { resourceType: 'lounge' });
+
+        // Fetch reservations via API since it's a new table
+        axios.get('http://localhost:5000/api/lounge/reservations')
+            .then(res => setLoungeReservations(res.data))
+            .catch(err => console.error('Error fetching reservations', err));
     }, [emit, connected]);
 
     useEffect(() => {
@@ -182,6 +193,35 @@ const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
             subscribe('resource_updated_tickets', fetchData),
             subscribe('resource_created_tickets', fetchData),
             subscribe('resource_deleted_tickets', fetchData),
+            subscribe('resource_updated_lounge', (update) => {
+                if (update && update.id) {
+                    setLounge(prev => prev.map(l => l.id === update.id ? {
+                        ...l,
+                        current_occupancy: update.current_occupancy !== undefined ? update.current_occupancy : l.current_occupancy
+                    } : l));
+                    // Also refresh reservations when a lounge is updated (likely a new booking)
+                    axios.get('http://localhost:5000/api/lounge/reservations')
+                        .then(res => setLoungeReservations(res.data));
+                } else {
+                    fetchData();
+                }
+            }),
+            subscribe('lounge_confirmed', () => {
+                fetchData(); // Full refresh on confirmation
+            }),
+            subscribe('resource_error_lounge', ({ id, message }) => {
+                notifyError(message);
+                if (id) {
+                    setLoungeErrors(prev => ({ ...prev, [id]: message }));
+                    setTimeout(() => {
+                        setLoungeErrors(prev => {
+                            const newErrors = { ...prev };
+                            delete newErrors[id];
+                            return newErrors;
+                        });
+                    }, 5000);
+                }
+            })
         ];
         return () => cleanup.forEach(c => c && c());
     }, [subscribe, fetchData]);
@@ -236,7 +276,7 @@ const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
         checkedIn: passengers.filter(p => p.status === 'Checked In').length,
         onBoard: passengers.filter(p => p.status === 'Boarded').length,
         totalBags: baggage.length,
-        loungeOccupancy: lounge.reduce((acc, curr) => acc + (curr.occupancy || 0), 0)
+        loungeOccupancy: lounge.reduce((acc, curr) => acc + (curr.current_occupancy || 0), 0)
     };
 
     const getStatusBadge = (status) => {
@@ -425,30 +465,78 @@ const PassengerServicesDashboard = ({ initialTab = 'passengers' }) => {
                     <div style={{ padding: '1.5rem' }}>
                         <div className="ps-lounge-grid">
                             {lounge.map(l => (
-                                <div key={l.id} className="ps-lounge-card">
+                                <div key={l.id} className={`ps-lounge-card ${loungeErrors[l.id] ? 'ps-lounge-card-error' : ''}`}>
                                     <div className="ps-lounge-banner"></div>
                                     <div className="ps-lounge-content">
                                         <div className="ps-lounge-avatar"><Coffee size={32} /></div>
-                                        <h3 style={{ margin: 0, fontWeight: 800 }}>{l.name}</h3>
+                                        <h3 style={{ margin: 0, fontWeight: 800 }}>{l.name} {loungeErrors[l.id] && <AlertCircle size={16} color="#ef4444" style={{ marginLeft: '8px' }} />}</h3>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#64748b', fontSize: '0.85rem', marginTop: '4px' }}>
-                                            <MapPin size={14} /> {l.location}
+                                            <MapPin size={14} /> {l.terminal} • {l.gates}
                                         </div>
 
+                                        {loungeErrors[l.id] && (
+                                            <div className="ps-lounge-error-msg" style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 600, marginTop: '8px' }}>
+                                                {loungeErrors[l.id]}
+                                            </div>
+                                        )}
+
                                         <div className="ps-occupancy-bar">
-                                            <div className="ps-occupancy-fill" style={{ width: `${(l.occupancy / l.capacity) * 100}%`, background: l.occupancy / l.capacity > 0.8 ? '#ef4444' : '#3b82f6' }}></div>
+                                            <div className="ps-occupancy-fill" style={{ width: `${((l.current_occupancy || 0) / l.capacity) * 100}%`, background: (l.current_occupancy || 0) / l.capacity > 0.8 || loungeErrors[l.id] ? '#ef4444' : '#3b82f6' }}></div>
                                         </div>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700 }}>
                                             <span>Current Occupancy</span>
-                                            <span>{l.occupancy} / {l.capacity} PAX</span>
+                                            <span style={{ color: (l.current_occupancy || 0) >= l.capacity ? '#ef4444' : 'inherit' }}>{l.current_occupancy || 0} / {l.capacity} PAX</span>
                                         </div>
 
                                         <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
                                             <button className="btn btn-outline" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }}><Users size={14} /> Guests</button>
-                                            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }} onClick={() => handleEdit(l)}><Edit2 size={14} /> Manage</button>
+                                            <button className="btn btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.8rem' }} onClick={() => handleEdit(l)}><Edit2 size={14} /> {(l.current_occupancy || 0) >= l.capacity ? 'Manage Capacity' : 'Manage'}</button>
                                         </div>
                                     </div>
                                 </div>
                             ))}
+                        </div>
+
+                        {/* Lounge Reservations Section */}
+                        <div style={{ marginTop: '3rem' }}>
+                            <div className="ps-section-header" style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                <div style={{ background: '#eff6ff', color: '#3b82f6', padding: '8px', borderRadius: '8px' }}><Star size={20} /></div>
+                                <div>
+                                    <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>Live Reservations</h2>
+                                    <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Newly confirmed lounge access bookings from Smart Assistant</p>
+                                </div>
+                            </div>
+
+                            <table className="ps-premium-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref Code</th>
+                                        <th>Guest</th>
+                                        <th>Lounge</th>
+                                        <th>Schedule</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {loungeReservations.map(res => (
+                                        <tr key={res.id}>
+                                            <td><span style={{ fontWeight: 800, color: '#3b82f6' }}>{res.booking_reference}</span></td>
+                                            <td><MetaInfo primary={res.username || 'System User'} secondary={`${res.passengers} Guest(s)`} icon={User} /></td>
+                                            <td><MetaInfo primary={res.lounge_name} secondary={`Terminal ${res.terminal || '---'}`} icon={Coffee} /></td>
+                                            <td><MetaInfo primary={new Date(res.booking_date).toLocaleDateString()} secondary={res.booking_time} icon={Activity} /></td>
+                                            <td><span className={getStatusBadge('Confirmed')}>Confirmed</span></td>
+                                        </tr>
+                                    ))}
+                                    {loungeReservations.length === 0 && (
+                                        <tr>
+                                            <td colSpan="5" style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+                                                <Coffee size={48} style={{ opacity: 0.1, marginBottom: '1rem' }} />
+                                                <p>No active reservations yet. Book via Smart Assistant to see them here.</p>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 )}

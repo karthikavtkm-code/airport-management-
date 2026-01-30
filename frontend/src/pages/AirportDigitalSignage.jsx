@@ -1,103 +1,103 @@
 import React from 'react';
-import { Monitor, Shield, ShoppingBag, Coffee, Info, MapPin, Radio, Clock } from 'lucide-react';
+import { Monitor, Shield, ShoppingBag, Coffee, Info, MapPin, Radio, Clock, Video } from 'lucide-react';
+import SignageVideoCard from '../components/SignageVideoCard';
 import './AirportDigitalSignage.css';
 
 const AirportDigitalSignage = () => {
-    // YouTube Video Configurations
-    // Format: https://www.youtube.com/embed/VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VIDEO_ID
+    // Unique local media sources from /public/videos/
     const sections = [
         {
-            title: 'Emergency Response Training',
-            videoId: '7N_wH1tOaLo', // Airport Emergency Exercise
+            title: 'Main Terminal Feed',
+            videoUrl: 'grpc (1).mp4',
             icon: <Shield size={20} />,
-            category: 'SAFETY FIRST'
+            category: 'LIVE BROADCAST'
         },
         {
-            title: 'Duty Free Flash Sale',
-            videoId: '_-Yq83P-6fE', // Dubai Duty Free
-            icon: <ShoppingBag size={20} />,
-            category: 'SHOPPING'
+            title: 'Flight Information Display',
+            videoUrl: 'grpc (2).mp4',
+            icon: <Radio size={20} />,
+            category: 'REAL-TIME'
         },
         {
-            title: 'Luxury Lounge Offer',
-            videoId: 'V62r78qWb90', // Qatar Airways Lounge
+            title: 'Security Awareness',
+            videoUrl: 'grpc (3).mp4',
+            icon: <Info size={20} />,
+            category: 'SAFETY'
+        },
+        {
+            title: 'Lounge Promotions',
+            videoUrl: 'grpc (4).mp4',
             icon: <Coffee size={20} />,
             category: 'PREMIUM'
         },
         {
-            title: 'Duty Free 20% Off',
-            videoId: 'S-7A6xS0h7o', // Airport Shopping Promo
+            title: 'Duty Free Offers',
+            videoUrl: 'grpc (5).mp4',
             icon: <ShoppingBag size={20} />,
-            category: 'EXCLUSIVE'
+            category: 'SHOPPING'
         },
         {
-            title: 'Welcome to Terminal 1',
-            videoId: 'kTMmS7K310s', // Airport Overview
+            title: 'Airport Directions',
+            videoUrl: 'grpc (6).mp4',
             icon: <MapPin size={20} />,
-            category: 'WELCOME'
-        },
-        {
-            title: 'Airport Services & Amenities',
-            videoId: 'v0u0E3s6cR8', // Airport Services
-            icon: <Info size={20} />,
-            category: 'INFORMATION'
+            category: 'WAYFINDING'
         }
     ];
-
-    const getYoutubeUrl = (videoId) => {
-        return `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&showinfo=0&rel=0&iv_load_policy=3&modestbranding=1`;
-    };
 
     return (
         <div className="digital-signage-root">
             <header className="signage-header">
                 <div className="signage-header-title">
-                    <h1>AEROLINK DIGITAL SIGNAGE</h1>
-                    <span>REGIONAL HUB • MULTIMEDIA COMMAND CENTER</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <div className="signage-logo">
+                            <Monitor size={32} />
+                        </div>
+                        <div>
+                            <h1>AEROLINK DIGITAL SIGNAGE</h1>
+                            <span>REGIONAL HUB • MULTIMEDIA COMMAND CENTER</span>
+                        </div>
+                    </div>
                 </div>
-                <div className="live-indicator">
-                    <div className="live-dot"></div>
-                    BROADCAST LIVE
+                <div className="live-broadcast-status">
+                    <Video size={18} />
+                    <span>BROADCAST NETWORK ACTIVE</span>
+                    <div className="live-badge">06 NODES ONLINE</div>
                 </div>
             </header>
 
             <main className="signage-grid">
                 {sections.map((section, index) => (
                     <div className="signage-card" key={index}>
-                        <div className="video-container">
-                            <iframe
-                                src={getYoutubeUrl(section.videoId)}
+                        <div className="video-viewport">
+                            <SignageVideoCard
+                                videoUrl={section.videoUrl}
                                 title={section.title}
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                allowFullScreen
+                                category={section.category}
+                                icon={section.icon}
                             />
-                        </div>
-                        <div className="card-info">
-                            <div className="card-status">
-                                <div className="status-dot"></div>
-                                {section.category} • CURRENTLY PLAYING
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginTop: '0.5rem' }}>
-                                <div style={{ color: 'var(--signage-accent)' }}>{section.icon}</div>
-                                <h2>{section.title}</h2>
-                            </div>
                         </div>
                     </div>
                 ))}
             </main>
 
             <footer className="signage-footer">
-                <div style={{ display: 'flex', gap: '2rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div className="footer-status-bar">
+                    <div className="status-item">
                         <Clock size={16} />
                         <span>{new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })} GST</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <div className="status-item">
                         <Radio size={16} />
-                        <span>NETWORK: AEROLINK-SIG-NET-01</span>
+                        <span>PROTOCOL: DIRECT-LOCAL-STREAM</span>
+                    </div>
+                    <div className="status-item">
+                        <Shield size={16} />
+                        <span>SECURE BROADCAST</span>
                     </div>
                 </div>
-                <div>© 2026 AEROLINK PREMIER AIRPORT MANAGEMENT SYSTEM</div>
+                <div className="footer-copyright">
+                    © 2026 AEROLINK PREMIER | MISSION CRITICAL SIGNAGE v2.5
+                </div>
             </footer>
         </div>
     );

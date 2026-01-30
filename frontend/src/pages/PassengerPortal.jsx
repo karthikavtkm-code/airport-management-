@@ -106,6 +106,35 @@ const PassengerPortal = ({ initialTab = 'dashboard', initialBookingStep = 'searc
         };
     }, [subscribe, info, error, warning, user, activeTab]);
 
+    const handleDownload = async (refId) => {
+        try {
+            const token = localStorage.getItem('token');
+            const response = await axios({
+                url: `http://localhost:5000/api/tickets/download/${refId}`,
+                method: 'GET',
+                responseType: 'blob', // Important for PDF
+                headers: { Authorization: `Bearer ${token}` }
+            });
+
+            // Create blob link to download
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Ticket_${refId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            link.parentNode.removeChild(link);
+            window.URL.revokeObjectURL(url);
+
+            success("Ticket downloaded successfully!");
+        } catch (err) {
+            console.error("Download error:", err);
+            error("Failed to download ticket.");
+        }
+    };
+
     // --- Mock Data ---
     // Fetch Available Flights
     useEffect(() => {
@@ -447,7 +476,12 @@ const PassengerPortal = ({ initialTab = 'dashboard', initialBookingStep = 'searc
                                                     {ticket.type === 'flight' && (
                                                         <button onClick={() => setShowBoardingPass(ticket)} style={{ padding: '0.5rem 1rem', background: 'white', border: '1px solid #dbeafe', color: '#3b82f6', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><QrCode size={16} /> Pass</button>
                                                     )}
-                                                    <button style={{ padding: '0.5rem 1rem', background: 'white', border: '1px solid #dbeafe', color: '#3b82f6', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}><Download size={16} /> Invoice</button>
+                                                    <button
+                                                        onClick={() => handleDownload(ticket.id)}
+                                                        style={{ padding: '0.5rem 1rem', background: 'white', border: '1px solid #dbeafe', color: '#3b82f6', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}
+                                                    >
+                                                        <Download size={16} /> Download
+                                                    </button>
                                                 </>
                                             )}
                                         </div>

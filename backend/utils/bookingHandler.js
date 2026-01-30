@@ -71,9 +71,16 @@ const bookFlight = async (userId, bookingData, io) => {
             message: `🎫 **Ticket Confirmed!**\n\n👤 **Passenger**: ${passengerName}\n✈️ **Flight**: ${flight.flight_no}\n📍 **Route**: ${flight.route}\n💺 **Class**: ${travelClass}\n🪑 **Seat**: ${seatPreference || 'Auto'}\n💰 **Total**: $${totalAmount}\n\n*Reference: ${bookingRef}*`
         };
 
+        // Invalidate Cache
+        await delCache('bookings:type:flight');
+        await delCache(`bookings:user:${userId}`);
+
         if (io) {
             io.emit('user_booking_update', { userId, action: 'created', booking: result });
             io.emit('resource_updated_tickets');
+            io.emit('flight_updated', { flight_no: flight.flight_no, id: flight.id }); // Operations Dashboard
+            io.emit('resource_updated_airport_nodes'); // Update passenger counts globally
+            io.emit('booking_confirmed', { type: 'flight', id: bookingRef }); // Global event
         }
 
         return result;
@@ -117,9 +124,15 @@ const bookTransport = async (userId, bookingData, io) => {
             message: `🚖 **Transport Reserved!**\n\n🚐 **Type**: ${transportType.toUpperCase()}\n📍 **Pickup**: ${pickupLocation}\n🎯 **Drop**: ${destination}\n⏰ **Time**: ${bookingTime}\n💰 **Cost**: $${totalAmount}\n\n*Reference: ${bookingRef}*`
         };
 
+        // Invalidate Cache
+        await delCache('bookings:type:transport');
+        await delCache(`bookings:user:${userId}`);
+
         if (io) {
             io.emit('user_booking_update', { userId, action: 'created', booking: result });
+            io.emit('resource_updated_transport_bookings'); // Transport Dashboard
             io.emit('resource_updated_transport-services');
+            io.emit('transport_confirmed', { id: bookingRef }); // Global event
         }
 
         return result;
@@ -134,45 +147,95 @@ const bookTransport = async (userId, bookingData, io) => {
  */
 const bookLounge = async (userId, bookingData, io) => {
     const {
+        loungeId,
         loungeType,
         bookingDate,
         bookingTime,
         passengers = 1,
-        duration = 3
+        duration = 3 // Default duration 3 hours
     } = bookingData;
 
     try {
-        const bookingRef = generateBookingReference('lounge');
-        const basePrice = loungeType.toLowerCase().includes('premium') ? 75 : (loungeType.toLowerCase().includes('international') ? 55 : 35);
-        const totalAmount = basePrice * passengers;
+        let lounge;
+        if (loungeId) {
+            const [rows] = await db.query("SELECT * FROM lounge WHERE id = ?", [loungeId]);
+            lounge = rows[0];
+        } else {
+            const [lounges] = await db.query(
+                "SELECT * FROM lounge WHERE name LIKE ? OR terminal LIKE ?",
+                [`%${loungeType}%`, `%${loungeType}%`]
+            );
+            lounge = lounges[0];
+        }
 
+        if (!lounge) {
+            const errorMsg = `❌ Lounge not found.`;
+            if (io) io.emit('resource_error_lounge', { message: errorMsg, type: 'NOT_FOUND' });
+            return { success: false, message: errorMsg };
+        }
+
+        // Capacity Check
+        if (lounge.status !== 'Open' && lounge.status !== 'Active') {
+            const errorMsg = `❌ Lounge "${lounge.name}" is currently ${lounge.status}.`;
+            if (io) io.emit('resource_error_lounge', { id: lounge.id, message: errorMsg, type: 'UNAVAILABLE' });
+            return { success: false, message: errorMsg };
+        }
+
+        if ((lounge.current_occupancy || 0) + parseInt(passengers) > lounge.capacity) {
+            const errorMsg = `❌ Lounge "${lounge.name}" is at full capacity. (Max: ${lounge.capacity})`;
+            if (io) io.emit('resource_error_lounge', { id: lounge.id, message: errorMsg, type: 'FULL' });
+            return { success: false, message: errorMsg };
+        }
+
+        const bookingRef = generateBookingReference('lounge');
+        const price = lounge.price || 35;
+        const totalAmount = price * passengers;
+
+        // Perform transaction: Update Lounge Occupancy
+        await db.query(`UPDATE lounge SET current_occupancy = current_occupancy + ? WHERE id = ?`, [passengers, lounge.id]);
+
+        // Insert into lounge_reservations (Primary source for Lounge Dashboard)
+        await db.query(`
+            INSERT INTO lounge_reservations 
+            (lounge_id, user_id, booking_reference, booking_date, booking_time, passengers, status, total_amount)
+            VALUES (?, ?, ?, ?, ?, ?, 'confirmed', ?)
+        `, [lounge.id, userId, bookingRef, bookingDate, bookingTime, passengers, totalAmount]);
+
+        // Keep chatbot_bookings in sync for history
         await db.query(`
             INSERT INTO chatbot_bookings 
             (user_id, booking_type, booking_reference, booking_date, booking_time, 
              passengers, status, total_amount, special_requests)
             VALUES (?, 'lounge', ?, ?, ?, ?, 'confirmed', ?, ?)
-        `, [userId, bookingRef, bookingDate, bookingTime, passengers, totalAmount, `${loungeType} Lounge`]);
+        `, [userId, bookingRef, bookingDate, bookingTime, passengers, totalAmount, `${lounge.name} Access`]);
 
-        // Update counts
-        await db.query(`UPDATE lounge SET occupancy = occupancy + ? WHERE name LIKE ?`, [passengers, `%${loungeType}%`]);
+        const gate = lounge.gates || 'Near Terminal Area';
 
         const result = {
             success: true,
             bookingRef,
-            loungeType,
+            loungeType: lounge.name,
             totalAmount,
             redirectUrl: '/lounge-services',
-            message: `🛋️ **Lounge Access Confirmed!**\n\n🏢 **Lounge**: ${loungeType}\n👥 **Guests**: ${passengers}\n📅 **Date**: ${bookingDate}\n⏰ **Arrival**: ${bookingTime}\n💰 **Total**: $${totalAmount}\n\nEnjoy your stay! *Ref: ${bookingRef}*`
+            message: `🛋️ **Lounge Access Confirmed!**\n\n🏢 **Lounge**: ${lounge.name}\n🚪 **Gate**: ${gate}\n⏳ **Access Duration**: ${duration} Hours\n✅ **Status**: Confirmed\n\nEnjoy your stay! *Ref: ${bookingRef}*`
         };
+
+        // Invalidate Cache
+        await delCache('bookings:type:lounge');
+        await delCache(`bookings:user:${userId}`);
+        await delCache('resource:lounge:all');
 
         if (io) {
             io.emit('user_booking_update', { userId, action: 'created', booking: result });
-            io.emit('resource_updated_lounge');
+            io.emit('resource_updated_lounge', { id: lounge.id, current_occupancy: (lounge.current_occupancy || 0) + parseInt(passengers) });
+            io.emit('resource_updated_lounge_bookings');
+            io.emit('lounge_confirmed', { id: bookingRef, lounge_id: lounge.id });
         }
 
         return result;
     } catch (error) {
-        console.error(error);
+        console.error('[Book Lounge Error]', error);
+        if (io) io.emit('resource_error_lounge', { message: 'Internal system error during booking.' });
         return { success: false, message: '❌ Error booking lounge.' };
     }
 };
@@ -208,17 +271,39 @@ const getUserBookings = async (userId) => {
  */
 const cancelBooking = async (userId, bookingRef, io) => {
     try {
-        const [result] = await db.query(`
+        // Fetch booking first to handle occupancy and specific types
+        const [bookings] = await db.query(
+            "SELECT * FROM chatbot_bookings WHERE booking_reference = ? AND user_id = ?",
+            [bookingRef, userId]
+        );
+
+        if (bookings.length === 0) {
+            return { success: false, message: '❌ Booking not found or you do not have permission to cancel it.' };
+        }
+
+        const booking = bookings[0];
+        if (booking.status === 'cancelled') {
+            return { success: false, message: '❌ This booking is already cancelled.' };
+        }
+
+        // Update Status
+        await db.query(`
             UPDATE chatbot_bookings 
             SET status = 'cancelled', updated_at = NOW()
-            WHERE booking_reference = ? AND user_id = ?
-        `, [bookingRef, userId]);
+            WHERE id = ?
+        `, [booking.id]);
 
-        if (result.affectedRows === 0) {
-            return {
-                success: false,
-                message: '❌ Booking not found or already cancelled.'
-            };
+        // Logic for specific booking types (Lounge occupancy management)
+        if (booking.booking_type === 'lounge') {
+            // Find the lounge by name (special_requests contains "[Name] Lounge")
+            const loungeName = booking.special_requests ? booking.special_requests.replace(' Lounge', '') : '';
+            if (loungeName) {
+                await db.query(
+                    "UPDATE lounge SET occupancy = GREATEST(0, occupancy - ?) WHERE name LIKE ?",
+                    [booking.passengers, `%${loungeName}%`]
+                );
+                if (io) io.emit('resource_updated_lounge');
+            }
         }
 
         // Invalidate user booking cache
@@ -231,7 +316,7 @@ const cancelBooking = async (userId, bookingRef, io) => {
 
         return {
             success: true,
-            message: `✅ Booking ${bookingRef} has been cancelled successfully.\n\n💰 Refund will be processed within 5-7 business days.`
+            message: `✅ Booking ${bookingRef} has been cancelled successfully.\n\n💰 Refund for $${booking.total_amount} will be processed within 5-7 business days.`
         };
 
     } catch (error) {

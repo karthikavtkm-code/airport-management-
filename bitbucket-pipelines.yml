@@ -1,0 +1,21 @@
+image: node:18
+
+pipelines:
+  default:
+    - step:
+        name: Backend Install & Check
+        caches:
+          - node
+        script:
+          - cd backend
+          - npm install
+          - echo "Backend ready"
+
+    - step:
+        name: Frontend Build
+        caches:
+          - node
+        script:
+          - cd frontend
+          - npm install
+          - npm run build
