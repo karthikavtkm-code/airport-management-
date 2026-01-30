@@ -1,0 +1,830 @@
+.security-dashboard-premium {
+    padding: 0;
+    background: transparent;
+    min-height: auto;
+    color: #0f172a;
+}
+
+.security-dashboard-premium .control-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 1rem 1.5rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tab-switcher {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: rgba(15, 23, 42, 0.05);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.btn-tactical-mode {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    color: #64748b;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 120px;
+    letter-spacing: 0.02em;
+}
+
+.btn-tactical-mode:hover {
+    color: var(--primary);
+    background: rgba(14, 165, 233, 0.05);
+}
+
+.btn-tactical-mode.active {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-tactical-mode.active[style*="rgb(239, 68, 68)"],
+.btn-tactical-mode.active[style*="#ef4444"] {
+    background: #ef4444 !important;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.threat-status-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    background: #f1f5f9;
+}
+
+.threat-level-badge {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.threat-level-badge.low {
+    background: #10b981;
+    color: white;
+}
+
+.threat-level-badge.medium {
+    background: #f59e0b;
+    color: white;
+}
+
+.threat-level-badge.high {
+    background: #ef4444;
+    color: white;
+    animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+.security-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+}
+
+.glass-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.card-header-icon {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.icon-wrap-sec {
+    padding: 12px;
+    border-radius: 12px;
+}
+
+/* Incident Feed */
+.incident-feed {
+    max-height: 480px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.incident-feed::-webkit-scrollbar {
+    width: 4px;
+}
+
+.incident-feed::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.incident-item {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.incident-item:hover {
+    transform: translateX(5px);
+    background: #f1f5f9;
+}
+
+.incident-item.critical {
+    border-left-color: #ef4444;
+    background: #fff1f2;
+}
+
+.incident-item.warning {
+    border-left-color: #f59e0b;
+    background: #fffbeb;
+}
+
+.incident-time {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.25rem;
+}
+
+/* CCTV Grid */
+.cctv-mini-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+
+.cctv-mini-item {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 16/9;
+    background: #1e293b;
+}
+
+.cctv-label {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    font-size: 0.65rem;
+    color: white;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2px 5px;
+    border-radius: 3px;
+}
+
+.scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(34, 197, 94, 0.3);
+    animation: scanner 3s linear infinite;
+}
+
+@keyframes scanner {
+    0% {
+        top: 0;
+    }
+
+    100% {
+        top: 100%;
+    }
+}
+
+/* Zone Heatmap */
+.zone-heatmap-container {
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Access Log Table */
+.access-log-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.access-log-table th {
+    text-align: left;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: #64748b;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.access-log-table td {
+    padding: 0.75rem;
+    font-size: 0.85rem;
+    border-bottom: 1px solid #f8fafc;
+}
+
+.badge-access {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.badge-access.granted {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-access.denied {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Emergency Sidebar Actions */
+.emergency-actions-sec {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+.btn-emergency {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+}
+
+.btn-emergency.primary {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-emergency.secondary {
+    background: #1e293b;
+    color: white;
+}
+
+.btn-emergency.tertiary {
+    background: #f59e0b;
+    color: white;
+}
+
+.btn-emergency:hover {
+    filter: brightness(1.1);
+    transform: translateY(-2px);
+}
+
+/* System Health Indicators */
+.health-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.health-status {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.health-status.online {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+}
+
+.health-status.offline {
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+/* Staff View Specific Styles */
+.staff-ground-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.staff-identity-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.assignment-tag {
+    background: rgba(14, 165, 233, 0.2);
+    border: 1px solid rgba(14, 165, 233, 0.4);
+    color: #38bdf8;
+    padding: 6px 12px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.staff-action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.staff-task-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.task-item-premium {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+}
+
+.task-item-premium:last-child {
+    border-bottom: none;
+}
+
+.task-checkbox-custom {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #cbd5e1;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.task-checkbox-custom.checked {
+    background: #10b981;
+    border-color: #10b981;
+    color: white;
+}
+
+.alert-panel-ground {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ground-alert-card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+}
+
+.ground-alert-header {
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.ground-alert-header.high {
+    background: #fee2e2;
+}
+
+.ground-alert-header.medium {
+    background: #fffbeb;
+}
+
+.ground-alert-body {
+    padding: 1rem;
+}
+
+.btn-acknowledge {
+    width: 100%;
+    padding: 1rem;
+    background: #1e293b;
+    color: white;
+    border: none;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.btn-acknowledge:hover {
+    background: #0f172a;
+}
+
+.radio-control-panel {
+    background: #0f172a;
+    color: #22c55e;
+    padding: 1.5rem;
+    border-radius: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid #1e293b;
+}
+
+.radio-wave {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    height: 20px;
+}
+
+.wave-bar {
+    width: 3px;
+    background: #22c55e;
+    border-radius: 1px;
+    animation: wave-move 1.5s infinite ease-in-out;
+}
+
+@keyframes wave-move {
+    0% {
+        height: 4px;
+    }
+
+    50% {
+        height: 18px;
+    }
+
+    100% {
+        height: 4px;
+    }
+}
+
+/* Surveillance Specific Styles */
+.surveillance-command-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.surveillance-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.zone-selector-pill {
+    padding: 6px 16px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+}
+
+.zone-selector-pill.active {
+    background: #0ea5e9;
+    color: white;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+}
+
+.cctv-full-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1rem;
+}
+
+.camera-tile-premium {
+    background: #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 16/9;
+    border: 1px solid #334155;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.camera-tile-premium:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.camera-tile-premium.anomaly {
+    border: 2px solid #ef4444;
+    animation: flash-border 1s infinite alternate;
+}
+
+@keyframes flash-border {
+    from {
+        border-color: #ef4444;
+    }
+
+    to {
+        border-color: transparent;
+    }
+}
+
+.camera-meta-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.camera-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.camera-controls-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.camera-tile-premium:hover .camera-controls-overlay {
+    opacity: 1;
+}
+
+.btn-cam-control {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    padding: 6px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-cam-control:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.anomaly-tag {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.surveillance-side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Crisis Mode Styles */
+.emergency-crisis-view {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    animation: emergency-bg-pulse 4s infinite alternate;
+}
+
+@keyframes emergency-bg-pulse {
+    0% {
+        background: #f8fafc;
+    }
+
+    100% {
+        background: #fff1f2;
+    }
+}
+
+.crisis-banner-premium {
+    background: #ef4444;
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 10px 40px rgba(239, 68, 68, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.crisis-banner-premium::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: crisis-shimmer 2s infinite;
+}
+
+@keyframes crisis-shimmer {
+    0% {
+        left: -100%;
+    }
+
+    100% {
+        left: 200%;
+    }
+}
+
+.crisis-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+}
+
+.crisis-card-high {
+    background: white;
+    border: 2px solid #ef4444;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.triage-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+}
+
+.triage-critical {
+    background: #ef4444;
+    box-shadow: 0 0 10px #ef4444;
+    animation: pulse-red 1s infinite;
+}
+
+.triage-warning {
+    background: #f59e0b;
+}
+
+.triage-resolved {
+    background: #10b981;
+}
+
+.response-team-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.team-card-premium {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 1rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.team-status-pill {
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.team-status-pill.on-route {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.team-status-pill.on-site {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.team-status-pill.standing-by {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.emergency-map-placeholder {
+    height: 400px;
+    background: #1e293b;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.2);
+    border: 2px solid #334155;
+    position: relative;
+}
+
+.override-panel-sec {
+    background: #1e293b;
+    padding: 1.5rem;
+    border-radius: 16px;
+    color: white;
+}
+
+.override-toggle-btn {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    margin-top: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.override-toggle-btn.active {
+    background: #ef4444;
+    color: white;
+}
+
+.override-toggle-btn.inactive {
+    background: #334155;
+    color: #94a3b8;
+}
