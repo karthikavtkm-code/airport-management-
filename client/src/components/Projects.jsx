@@ -196,7 +196,7 @@ const Projects = () => {
             architecture: ["React", "Node.js", "Express", "MySQL", "Socket.io"],
             features: ["Real-time flight tracking dashboard", "Passenger check-in & boarding system", "Baggage management module", "Crew assignment system", "Admin analytics panel"],
             image: "https://images.unsplash.com/photo-1570710891163-6d3b5c47248b?q=80&w=800&auto=format&fit=crop",
-            githubUrl: "https://github.com/karthikavtkm-code/airport-management",
+            githubUrl: "https://github.com/karthikavtkm-code/airport-management-",
             bitbucketUrl: "https://bitbucket.org/public_dev1/aams/src/main/",
             delay: 0.1
         },

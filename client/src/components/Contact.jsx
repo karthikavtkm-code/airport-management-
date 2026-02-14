@@ -12,8 +12,8 @@ const Contact = () => {
         e.preventDefault();
         // Unlock the final page
         unlockLevel(8);
-        // Navigate to thank you page
-        navigate('/thank-you');
+        // Navigate to final page
+        navigate('/final');
     };
     return (
         <section className="w-full h-full p-4 flex flex-col items-center justify-center relative overflow-hidden">
